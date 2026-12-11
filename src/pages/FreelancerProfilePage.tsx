@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   Clock,
   GraduationCap,
-  Link2,
   Mail,
   MapPin,
   Phone,
@@ -51,10 +50,8 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
   const [jurusan, setJurusan] = useState(profile?.jurusan || '');
   const [semester, setSemester] = useState<number>(profile?.semester || 4);
   const [nim, setNim] = useState(profile?.nim || '');
-  const [tentangSaya, setTentangSaya] = useState(profile?.tentangSaya || '');
   const [alatDikuasai, setAlatDikuasai] = useState(profile?.alatDikuasai || '');
   const [waktuPengerjaan, setWaktuPengerjaan] = useState(profile?.waktuPengerjaan || '1–3 hari kerja');
-  const [tautanSosmed, setTautanSosmed] = useState(profile?.tautanSosmed || '');
   const [keahlian, setKeahlian] = useState<JobCategory[]>(profile?.keahlian || ['Desain poster']);
 
   const [ktmPreview, setKtmPreview] = useState(profile?.fotoKtm || '');
@@ -69,10 +66,8 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
       setJurusan(profile.jurusan || '');
       setSemester(profile.semester || 4);
       setNim(profile.nim || '');
-      setTentangSaya(profile.tentangSaya || '');
       setAlatDikuasai(profile.alatDikuasai || '');
       setWaktuPengerjaan(profile.waktuPengerjaan || '1–3 hari kerja');
-      setTautanSosmed(profile.tautanSosmed || '');
       setKeahlian(profile.keahlian);
       setKtmPreview(profile.fotoKtm || '');
     }
@@ -117,8 +112,8 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
       done: Boolean(profile.fotoKtm),
     },
     {
-      label: 'Bio singkat, keahlian & tarif',
-      done: Boolean(tentangSaya.trim() && keahlian.length >= 1 && tarifMin >= 10000),
+      label: 'Keahlian & tarif minimum',
+      done: Boolean(keahlian.length >= 1 && tarifMin >= 10000),
     },
   ];
   const completedItems = checklist.filter((c) => c.done).length;
@@ -154,10 +149,8 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
       jurusan,
       semester: Number(semester),
       nim,
-      tentangSaya,
       alatDikuasai,
       waktuPengerjaan,
-      tautanSosmed,
       keahlian,
     });
     showToast(res.message || res.error || '', res.ok ? 'success' : 'error');
@@ -475,46 +468,17 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1.5">
-              Tentang Saya / Ringkasan Pengalaman
+            <label className="block text-xs font-semibold mb-1.5 flex items-center gap-1">
+              <Wrench className="w-3.5 h-3.5 text-slate-400" />
+              <span>Aplikasi / Alat yang Dikuasai</span>
             </label>
-            <textarea
-              rows={3}
-              value={tentangSaya}
-              onChange={(e) => setTentangSaya(e.target.value)}
-              placeholder="Ceritakan pengalaman kuliah atau proyek yang pernah Anda kerjakan untuk membantu UMKM..."
+            <input
+              type="text"
+              value={alatDikuasai}
+              onChange={(e) => setAlatDikuasai(e.target.value)}
+              placeholder="Contoh: Canva, Figma, Photoshop, CapCut"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm"
             />
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold mb-1.5 flex items-center gap-1">
-                <Wrench className="w-3.5 h-3.5 text-slate-400" />
-                <span>Aplikasi / Alat yang Dikuasai</span>
-              </label>
-              <input
-                type="text"
-                value={alatDikuasai}
-                onChange={(e) => setAlatDikuasai(e.target.value)}
-                placeholder="Contoh: Canva, Figma, Photoshop, CapCut"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold mb-1.5 flex items-center gap-1">
-                <Link2 className="w-3.5 h-3.5 text-slate-400" />
-                <span>Tautan Instagram / Media Sosial (Opsional)</span>
-              </label>
-              <input
-                type="url"
-                value={tautanSosmed}
-                onChange={(e) => setTautanSosmed(e.target.value)}
-                placeholder="https://instagram.com/username"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm"
-              />
-            </div>
           </div>
 
           <div>

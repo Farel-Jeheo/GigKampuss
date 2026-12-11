@@ -901,10 +901,11 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
                               {rec.rincianSkor.poinTarif > 0 ? `+${rec.rincianSkor.poinTarif}` : rec.rincianSkor.poinTarif})
                             </p>
 
-                            {(rec.profile.kampus || rec.profile.tentangSaya) && (
+                            {(rec.profile.kampus || rec.profile.alatDikuasai) && (
                               <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
-                                {rec.profile.kampus ? `${rec.profile.kampus}${rec.profile.jurusan ? ` (${rec.profile.jurusan})` : ''} · ` : ''}
-                                {rec.profile.tentangSaya}
+                                {rec.profile.kampus ? `${rec.profile.kampus}${rec.profile.jurusan ? ` (${rec.profile.jurusan})` : ''}` : ''}
+                                {rec.profile.kampus && rec.profile.alatDikuasai ? ' · ' : ''}
+                                {rec.profile.alatDikuasai ? `Alat: ${rec.profile.alatDikuasai}` : ''}
                               </p>
                             )}
                           </div>
@@ -1003,17 +1004,6 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
                 </div>
               )}
 
-              {modalProfile.tentangSaya && (
-                <div>
-                  <h4 className="text-sm font-bold text-[#14213D] dark:text-white mb-1.5">
-                    Tentang Mahasiswa
-                  </h4>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {modalProfile.tentangSaya}
-                  </p>
-                </div>
-              )}
-
               <div className="grid sm:grid-cols-2 gap-3 text-xs">
                 {modalProfile.alatDikuasai && (
                   <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -1032,19 +1022,6 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
                   </div>
                 )}
               </div>
-
-              {modalProfile.tautanSosmed && (
-                <div>
-                  <a
-                    href={modalProfile.tautanSosmed}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-semibold text-[#14213D] dark:text-[#FFC83D] underline"
-                  >
-                    Lihat media sosial mahasiswa
-                  </a>
-                </div>
-              )}
             </div>
 
             <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-end gap-3">

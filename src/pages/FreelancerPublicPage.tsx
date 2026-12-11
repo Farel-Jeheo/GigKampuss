@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ArrowLeft,
   Clock,
-  ExternalLink,
   GraduationCap,
   MapPin,
   Star,
@@ -108,17 +107,9 @@ export function FreelancerPublicPage({ db, userId, navigate }: FreelancerPublicP
           </div>
         </div>
 
-        {/* Bio, Alat & Estimasi Pengerjaan */}
-        {(profile.tentangSaya || profile.alatDikuasai || profile.waktuPengerjaan || profile.tautanSosmed) && (
-          <div className="pt-5 border-t border-slate-200 dark:border-slate-700 space-y-3">
-            {profile.tentangSaya && (
-              <div>
-                <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Tentang Mahasiswa</p>
-                <p className="mt-1 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {profile.tentangSaya}
-                </p>
-              </div>
-            )}
+        {/* Alat & Estimasi Pengerjaan */}
+        {(profile.alatDikuasai || profile.waktuPengerjaan) && (
+          <div className="pt-5 border-t border-slate-200 dark:border-slate-700">
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-600 dark:text-slate-300">
               {profile.waktuPengerjaan && (
                 <span className="inline-flex items-center gap-1.5">
@@ -131,17 +122,6 @@ export function FreelancerPublicPage({ db, userId, navigate }: FreelancerPublicP
                   <Wrench className="w-3.5 h-3.5 text-[#D99B00] dark:text-[#FFC83D]" />
                   Alat: <strong>{profile.alatDikuasai}</strong>
                 </span>
-              )}
-              {profile.tautanSosmed && (
-                <a
-                  href={profile.tautanSosmed}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#14213D] dark:text-[#FFC83D] hover:underline"
-                >
-                  <span>Media Sosial Mahasiswa</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
               )}
             </div>
           </div>
