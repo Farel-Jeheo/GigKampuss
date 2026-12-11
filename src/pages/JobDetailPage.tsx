@@ -408,9 +408,7 @@ export function JobDetailPage({ db, jobId, navigate }: JobDetailPageProps) {
 
           {/* Aksi Mahasiswa untuk melamar pekerjaan terbuka */}
           {currentUser?.peran === 'freelancer' && (() => {
-            const myProfile = db.freelancerProfiles.find((p) => p.userId === currentUser.id);
             const alreadyInterested = (job.peminatIds || []).includes(currentUser.id);
-            const isVerified = myProfile?.statusVerifikasi === 'terverifikasi';
 
             return (
               <div className="p-4 rounded-xl bg-white dark:bg-[#1E293B] border border-amber-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -423,38 +421,26 @@ export function JobDetailPage({ db, jobId, navigate }: JobDetailPageProps) {
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                     {alreadyInterested
                       ? 'Klien telah menerima notifikasi profil Anda dan dapat mengirimkan tawaran resmi kapan saja.'
-                      : isVerified
-                      ? 'Klik "Saya tertarik" agar profil Anda langsung muncul di halaman pemilik UMKM.'
-                      : 'Lengkapi unggah foto KTM dan tunggu verifikasi admin agar bisa melamar pekerjaan.'}
+                      : 'Klik "Saya tertarik" agar profil Anda langsung muncul di halaman pemilik UMKM.'}
                   </p>
                 </div>
 
-                {!isVerified ? (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/freelancer-profile')}
-                    className="px-4 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 text-amber-900 dark:text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap"
-                  >
-                    Verifikasi KTM Sekarang
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={alreadyInterested}
-                    onClick={() => {
-                      const res = expressInterestInJob(job.id, currentUser.id);
-                      showToast(res.message || res.error || '', res.ok ? 'success' : 'error');
-                    }}
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
-                      alreadyInterested
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 cursor-default'
-                        : 'bg-[#FFC83D] hover:bg-[#eab326] text-[#14213D] cursor-pointer'
-                    }`}
-                  >
-                    <HandHeart className="w-4 h-4" />
-                    <span>{alreadyInterested ? 'Sudah tertarik' : 'Saya tertarik'}</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={alreadyInterested}
+                  onClick={() => {
+                    const res = expressInterestInJob(job.id, currentUser.id);
+                    showToast(res.message || res.error || '', res.ok ? 'success' : 'error');
+                  }}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                    alreadyInterested
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 cursor-default'
+                      : 'bg-[#FFC83D] hover:bg-[#eab326] text-[#14213D] cursor-pointer'
+                  }`}
+                >
+                  <HandHeart className="w-4 h-4" />
+                  <span>{alreadyInterested ? 'Sudah tertarik' : 'Saya tertarik'}</span>
+                </button>
               </div>
             );
           })()}

@@ -340,15 +340,6 @@ export function OrdersPage({ db, navigate }: OrdersPageProps) {
           </p>
         </div>
 
-        {profile && profile.statusVerifikasi !== 'terverifikasi' && (
-          <button
-            type="button"
-            onClick={() => navigate('/freelancer-profile')}
-            className="px-4 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap"
-          >
-            Lengkapi Verifikasi KTM agar bisa terima tawaran
-          </button>
-        )}
       </div>
 
       {/* Ringkasan Pekerjaan Mahasiswa */}

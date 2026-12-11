@@ -938,8 +938,8 @@ export function sendOfferToFreelancer(jobId: string, freelancerId: string): Acti
     return { ok: false, error: 'Setujui brief terlebih dahulu sebelum mengirim tawaran.' };
   }
   const profile = db.freelancerProfiles.find((p) => p.userId === freelancerId);
-  if (!profile || profile.statusVerifikasi !== 'terverifikasi') {
-    return { ok: false, error: 'Freelancer belum terverifikasi dan tidak dapat menerima tawaran.' };
+  if (!profile) {
+    return { ok: false, error: 'Profil freelancer tidak ditemukan.' };
   }
   if (!profile.tersedia) {
     return { ok: false, error: 'Freelancer sedang dalam status sibuk.' };
@@ -1006,8 +1006,8 @@ export function respondToOffer(
     return { ok: false, error: 'Status pekerjaan tidak lagi menunggu konfirmasi.' };
   }
   const profile = db.freelancerProfiles.find((p) => p.userId === freelancerId);
-  if (!profile || profile.statusVerifikasi !== 'terverifikasi') {
-    return { ok: false, error: 'Akun mahasiswa Anda harus terverifikasi untuk menerima tawaran.' };
+  if (!profile) {
+    return { ok: false, error: 'Profil mahasiswa tidak ditemukan.' };
   }
 
   const flUser = db.users.find((u) => u.id === freelancerId);
@@ -1171,8 +1171,8 @@ export function expressInterestInJob(jobId: string, freelancerId: string): Actio
     return { ok: false, error: 'Pekerjaan ini sudah tidak terbuka.' };
   }
   const profile = db.freelancerProfiles.find((p) => p.userId === freelancerId);
-  if (!profile || profile.statusVerifikasi !== 'terverifikasi') {
-    return { ok: false, error: 'Hanya mahasiswa terverifikasi yang dapat melamar pekerjaan terbuka.' };
+  if (!profile) {
+    return { ok: false, error: 'Profil mahasiswa tidak ditemukan.' };
   }
   const existingInterested = job.peminatIds || [];
   if (existingInterested.includes(freelancerId)) {

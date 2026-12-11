@@ -287,7 +287,7 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
 
         {profile.statusVerifikasi !== 'terverifikasi' && (
           <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
-            Selama belum terverifikasi admin, profil Anda belum tampil di rekomendasi dan belum bisa menerima tawaran klien.
+            Anda tetap dapat langsung melamar dan mengambil pekerjaan terbuka. Unggah foto KTM jika ingin mendapat lencana Terverifikasi KTM dari admin.
           </div>
         )}
 
