@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { MapPin, Search, Star } from 'lucide-react';
 import { DatabaseSchema, JOB_CATEGORIES, JobCategory } from '../types';
 import { formatRupiah, getFreelancerStats, getInitials } from '../db/businessLogic';
-import { SafeImage, VerificationStatusLabel } from '../components/StatusBadge';
+import { VerificationStatusLabel } from '../components/StatusBadge';
 
 interface FreelancersPageProps {
   db: DatabaseSchema;
@@ -45,7 +45,7 @@ export function FreelancersPage({ db, navigate }: FreelancersPageProps) {
             Mahasiswa Freelancer Terverifikasi
           </h1>
           <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
-            Jelajahi portofolio mahasiswa yang siap membantu kebutuhan digital usaha Anda.
+            Pilih mahasiswa kampus terverifikasi yang siap membantu kebutuhan digital usaha Anda.
           </p>
         </div>
 
@@ -110,21 +110,12 @@ export function FreelancersPage({ db, navigate }: FreelancersPageProps) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {verifiedList.map(({ profile, user, stats }) => {
             if (!user) return null;
-            const firstWork = profile.karya[0];
             return (
               <div
                 key={user.id}
                 onClick={() => navigate(`/freelancer/${user.id}`)}
                 className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-[#14213D] dark:hover:border-[#FFC83D] transition-colors cursor-pointer flex flex-col"
               >
-                <div className="h-44 bg-slate-100 dark:bg-slate-800">
-                  <SafeImage
-                    src={firstWork?.gambar}
-                    alt={firstWork?.judul || user.nama}
-                    fallbackTitle={firstWork?.judul || profile.keahlian.join(', ')}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-start justify-between gap-2">

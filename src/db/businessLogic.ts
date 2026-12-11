@@ -543,7 +543,7 @@ export function updateFreelancerProfileData(
     waktuPengerjaan?: string;
     tautanSosmed?: string;
     keahlian: JobCategory[];
-    karya: PortfolioItem[];
+    karya?: PortfolioItem[];
   }
 ): ActionResult {
   if (!payload.nama.trim()) {
@@ -563,12 +563,6 @@ export function updateFreelancerProfileData(
   }
   if (payload.tarifMin < 10000) {
     return { ok: false, error: 'Tarif minimum minimal Rp 10.000.' };
-  }
-  if (payload.karya.length < 1 || payload.karya.length > 10) {
-    return {
-      ok: false,
-      error: 'Portofolio wajib berisi minimal 1 dan maksimal 10 contoh karya.',
-    };
   }
 
   const db = getDatabase();
@@ -599,13 +593,13 @@ export function updateFreelancerProfileData(
             alatDikuasai: payload.alatDikuasai?.trim() ?? p.alatDikuasai,
             waktuPengerjaan: payload.waktuPengerjaan?.trim() ?? p.waktuPengerjaan,
             tautanSosmed: payload.tautanSosmed?.trim() ?? p.tautanSosmed,
-            karya: payload.karya,
+            karya: payload.karya ?? p.karya,
           }
         : p
     ),
   });
 
-  return { ok: true, message: 'Profil mahasiswa dan portofolio berhasil diperbarui.' };
+  return { ok: true, message: 'Profil mahasiswa berhasil diperbarui.' };
 }
 
 export function toggleFreelancerAvailability(userId: string): ActionResult<boolean> {

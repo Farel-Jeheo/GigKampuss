@@ -25,7 +25,7 @@ import {
   saveJobDraft,
   sendOfferToFreelancer,
 } from '../db/businessLogic';
-import { SafeImage, VerificationStatusLabel } from '../components/StatusBadge';
+import { VerificationStatusLabel } from '../components/StatusBadge';
 import { useToast } from '../components/ToastContext';
 
 interface PostJobPageProps {
@@ -847,7 +847,6 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
             ) : (
               <div className="space-y-4">
                 {recommendations.map((rec, idx) => {
-                  const firstKarya = rec.profile.karya[0];
                   return (
                     <div
                       key={rec.user.id}
@@ -902,24 +901,11 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
                               {rec.rincianSkor.poinTarif > 0 ? `+${rec.rincianSkor.poinTarif}` : rec.rincianSkor.poinTarif})
                             </p>
 
-                            {firstKarya && (
-                              <div className="mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-[#F8F9FA] dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                                {firstKarya.gambar && (
-                                  <SafeImage
-                                    src={firstKarya.gambar}
-                                    alt={firstKarya.judul}
-                                    className="w-16 h-12 rounded-lg object-cover shrink-0"
-                                  />
-                                )}
-                                <div className="min-w-0">
-                                  <p className="text-xs font-bold text-[#14213D] dark:text-white truncate">
-                                    Contoh karya: {firstKarya.judul}
-                                  </p>
-                                  <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-1">
-                                    {firstKarya.deskripsi}
-                                  </p>
-                                </div>
-                              </div>
+                            {(rec.profile.kampus || rec.profile.tentangSaya) && (
+                              <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                                {rec.profile.kampus ? `${rec.profile.kampus}${rec.profile.jurusan ? ` (${rec.profile.jurusan})` : ''} · ` : ''}
+                                {rec.profile.tentangSaya}
+                              </p>
                             )}
                           </div>
                         </div>
@@ -1005,42 +991,60 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
               </div>
             </div>
 
-            <div className="mt-6">
-              <h4 className="text-sm font-bold text-[#14213D] dark:text-white mb-3">
-                Portofolio Karya ({modalProfile.karya.length})
-              </h4>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {modalProfile.karya.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-[#F8F9FA] dark:bg-slate-800/40"
-                  >
-                    {item.gambar && (
-                      <SafeImage
-                        src={item.gambar}
-                        alt={item.judul}
-                        className="w-full h-36 object-cover"
-                      />
-                    )}
-                    <div className="p-3">
-                      <p className="font-bold text-sm text-[#14213D] dark:text-white">{item.judul}</p>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                        {item.deskripsi}
-                      </p>
-                      {item.tautan && (
-                        <a
-                          href={item.tautan}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-block mt-2 text-xs font-semibold text-[#14213D] dark:text-[#FFC83D] underline"
-                        >
-                          Buka tautan contoh karya
-                        </a>
-                      )}
-                    </div>
+            <div className="mt-6 space-y-4">
+              {(modalProfile.kampus || modalProfile.jurusan) && (
+                <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Asal Kampus & Jurusan</p>
+                  <p className="text-sm font-bold text-[#14213D] dark:text-white mt-0.5">
+                    {modalProfile.kampus || '-'}
+                    {modalProfile.jurusan ? ` · ${modalProfile.jurusan}` : ''}
+                    {modalProfile.semester ? ` (Semester ${modalProfile.semester})` : ''}
+                  </p>
+                </div>
+              )}
+
+              {modalProfile.tentangSaya && (
+                <div>
+                  <h4 className="text-sm font-bold text-[#14213D] dark:text-white mb-1.5">
+                    Tentang Mahasiswa
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {modalProfile.tentangSaya}
+                  </p>
+                </div>
+              )}
+
+              <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                {modalProfile.alatDikuasai && (
+                  <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <p className="text-slate-500 dark:text-slate-400">Alat & Software</p>
+                    <p className="font-semibold text-[#14213D] dark:text-white mt-1">
+                      {modalProfile.alatDikuasai}
+                    </p>
                   </div>
-                ))}
+                )}
+                {modalProfile.waktuPengerjaan && (
+                  <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <p className="text-slate-500 dark:text-slate-400">Estimasi Pengerjaan</p>
+                    <p className="font-semibold text-[#14213D] dark:text-white mt-1">
+                      {modalProfile.waktuPengerjaan}
+                    </p>
+                  </div>
+                )}
               </div>
+
+              {modalProfile.tautanSosmed && (
+                <div>
+                  <a
+                    href={modalProfile.tautanSosmed}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-semibold text-[#14213D] dark:text-[#FFC83D] underline"
+                  >
+                    Lihat media sosial mahasiswa
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-end gap-3">

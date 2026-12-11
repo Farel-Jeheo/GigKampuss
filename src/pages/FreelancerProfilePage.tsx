@@ -7,22 +7,19 @@ import {
   Mail,
   MapPin,
   Phone,
-  Plus,
   Save,
   ShieldCheck,
   Star,
-  Trash2,
   Upload,
   Wrench,
 } from 'lucide-react';
-import { DatabaseSchema, JOB_CATEGORIES, JobCategory, PortfolioItem } from '../types';
+import { DatabaseSchema, JOB_CATEGORIES, JobCategory } from '../types';
 import {
   formatRupiah,
   getFreelancerStats,
   getInitials,
   submitKtmVerification,
   toggleFreelancerAvailability,
-  uid,
   updateFreelancerProfileData,
 } from '../db/businessLogic';
 import {
@@ -59,14 +56,6 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
   const [waktuPengerjaan, setWaktuPengerjaan] = useState(profile?.waktuPengerjaan || '1–3 hari kerja');
   const [tautanSosmed, setTautanSosmed] = useState(profile?.tautanSosmed || '');
   const [keahlian, setKeahlian] = useState<JobCategory[]>(profile?.keahlian || ['Desain poster']);
-  const [karya, setKarya] = useState<PortfolioItem[]>(profile?.karya || []);
-
-  // Form tambah karya baru
-  const [newJudul, setNewJudul] = useState('');
-  const [newDeskripsi, setNewDeskripsi] = useState('');
-  const [newMode, setNewMode] = useState<'gambar' | 'tautan'>('gambar');
-  const [newGambar, setNewGambar] = useState('');
-  const [newTautan, setNewTautan] = useState('');
 
   const [ktmPreview, setKtmPreview] = useState(profile?.fotoKtm || '');
 
@@ -85,7 +74,6 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
       setWaktuPengerjaan(profile.waktuPengerjaan || '1–3 hari kerja');
       setTautanSosmed(profile.tautanSosmed || '');
       setKeahlian(profile.keahlian);
-      setKarya(profile.karya);
       setKtmPreview(profile.fotoKtm || '');
     }
   }, [currentUser?.id, profile?.fotoKtm]);
@@ -132,10 +120,6 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
       label: 'Bio singkat, keahlian & tarif',
       done: Boolean(tentangSaya.trim() && keahlian.length >= 1 && tarifMin >= 10000),
     },
-    {
-      label: 'Minimal 1 contoh karya portofolio',
-      done: karya.length >= 1,
-    },
   ];
   const completedItems = checklist.filter((c) => c.done).length;
   const completenessPercent = Math.round((completedItems / checklist.length) * 100);
@@ -159,50 +143,6 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
     showToast(submitRes.message || submitRes.error || '', submitRes.ok ? 'success' : 'error');
   };
 
-  const handlePortfolioImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const res = await readFileAsDataUrl(file, 2);
-    if (!res.ok || !res.dataUrl) {
-      showToast(res.error || 'Gagal membaca gambar karya.', 'error');
-      return;
-    }
-    setNewGambar(res.dataUrl);
-  };
-
-  const handleAddKarya = () => {
-    if (karya.length >= 10) {
-      showToast('Maksimal 10 contoh karya dalam portofolio.', 'error');
-      return;
-    }
-    if (!newJudul.trim() || !newDeskripsi.trim()) {
-      showToast('Isi judul dan deskripsi singkat karya terlebih dahulu.', 'error');
-      return;
-    }
-    if (newMode === 'gambar' && !newGambar) {
-      showToast('Unggah gambar karya terlebih dahulu.', 'error');
-      return;
-    }
-    if (newMode === 'tautan' && !newTautan.trim()) {
-      showToast('Masukkan tautan karya terlebih dahulu.', 'error');
-      return;
-    }
-
-    const item: PortfolioItem = {
-      id: uid('karya'),
-      judul: newJudul.trim(),
-      deskripsi: newDeskripsi.trim(),
-      gambar: newMode === 'gambar' ? newGambar : undefined,
-      tautan: newMode === 'tautan' ? newTautan.trim() : undefined,
-    };
-    setKarya((prev) => [...prev, item]);
-    setNewJudul('');
-    setNewDeskripsi('');
-    setNewGambar('');
-    setNewTautan('');
-    showToast('Contoh karya ditambahkan ke daftar. Klik "Simpan Profil Mahasiswa" untuk menyimpan.', 'info');
-  };
-
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     const res = updateFreelancerProfileData(currentUser.id, {
@@ -219,7 +159,6 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
       waktuPengerjaan,
       tautanSosmed,
       keahlian,
-      karya,
     });
     showToast(res.message || res.error || '', res.ok ? 'success' : 'error');
   };
@@ -310,7 +249,7 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
               style={{ width: `${completenessPercent}%` }}
             />
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {checklist.map((item) => (
               <div
                 key={item.label}
@@ -394,7 +333,7 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
         </div>
       </div>
 
-      {/* Bagian 2: Form Lengkap Data Diri, Identitas Kampus, Keahlian & Portofolio */}
+      {/* Bagian 2: Form Lengkap Data Diri, Identitas Kampus & Keahlian */}
       <form onSubmit={handleSaveProfile} className="space-y-6">
         {/* Data Diri & Identitas Kampus */}
         <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
@@ -566,7 +505,7 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
             <div>
               <label className="block text-xs font-semibold mb-1.5 flex items-center gap-1">
                 <Link2 className="w-3.5 h-3.5 text-slate-400" />
-                <span>Tautan Instagram / Portofolio Luar (Opsional)</span>
+                <span>Tautan Instagram / Media Sosial (Opsional)</span>
               </label>
               <input
                 type="url"
@@ -602,124 +541,6 @@ export function FreelancerProfilePage({ db, navigate }: FreelancerProfilePagePro
               })}
             </div>
           </div>
-        </div>
-
-        {/* Portofolio Karya (1-10) */}
-        <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#14213D] dark:text-white">
-              Contoh Karya Portofolio ({karya.length} / 10 — Wajib minimal 1)
-            </h2>
-          </div>
-
-          {karya.length > 0 && (
-            <div className="grid sm:grid-cols-2 gap-4">
-              {karya.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 flex gap-3 bg-[#F8F9FA] dark:bg-slate-800/50"
-                >
-                  {item.gambar && (
-                    <SafeImage
-                      src={item.gambar}
-                      alt={item.judul}
-                      className="w-20 h-20 rounded-lg object-cover shrink-0"
-                    />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-bold text-sm truncate">{item.judul}</p>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5">
-                      {item.deskripsi}
-                    </p>
-                    {item.tautan && (
-                      <p className="text-[11px] text-slate-500 truncate mt-1">{item.tautan}</p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setKarya((prev) => prev.filter((k) => k.id !== item.id))}
-                    className="text-rose-600 hover:text-rose-800 self-start p-1 cursor-pointer"
-                    aria-label="Hapus karya"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Tambah Karya Baru */}
-          <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">
-            <p className="text-xs font-bold">Tambah Contoh Karya Baru</p>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <input
-                type="text"
-                value={newJudul}
-                onChange={(e) => setNewJudul(e.target.value)}
-                placeholder="Judul karya (Contoh: Poster Promo Bakso Singosari)"
-                className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setNewMode('gambar')}
-                  className={`flex-1 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
-                    newMode === 'gambar'
-                      ? 'bg-[#14213D] text-white dark:bg-[#FFC83D] dark:text-[#14213D]'
-                      : 'border border-slate-300 dark:border-slate-600'
-                  }`}
-                >
-                  Gambar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNewMode('tautan')}
-                  className={`flex-1 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
-                    newMode === 'tautan'
-                      ? 'bg-[#14213D] text-white dark:bg-[#FFC83D] dark:text-[#14213D]'
-                      : 'border border-slate-300 dark:border-slate-600'
-                  }`}
-                >
-                  Tautan
-                </button>
-              </div>
-            </div>
-            <input
-              type="text"
-              value={newDeskripsi}
-              onChange={(e) => setNewDeskripsi(e.target.value)}
-              placeholder="Deskripsi singkat tentang karya ini..."
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs"
-            />
-            {newMode === 'gambar' ? (
-              <div className="flex items-center gap-3">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePortfolioImageChange}
-                  className="text-xs"
-                />
-                {newGambar && <span className="text-xs text-emerald-600 font-semibold">Gambar siap</span>}
-              </div>
-            ) : (
-              <input
-                type="url"
-                value={newTautan}
-                onChange={(e) => setNewTautan(e.target.value)}
-                placeholder="https://..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs"
-              />
-            )}
-            <button
-              type="button"
-              onClick={handleAddKarya}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#14213D] dark:border-slate-500 text-xs font-bold cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Tambahkan ke portofolio</span>
-            </button>
-          </div>
-
           <div className="pt-2 flex justify-end">
             <button
               type="submit"

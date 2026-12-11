@@ -65,7 +65,7 @@ export function HomePage({ db, navigate }: HomePageProps) {
     {
       num: '02',
       title: 'Pilih mahasiswa yang cocok',
-      desc: 'Lihat rekomendasi mahasiswa terverifikasi lengkap dengan contoh karya, lokasi, dan tarifnya.',
+      desc: 'Lihat rekomendasi mahasiswa terverifikasi lengkap dengan asal kampus, keahlian, lokasi, dan tarifnya.',
     },
     {
       num: '03',
@@ -316,22 +316,13 @@ export function HomePage({ db, navigate }: HomePageProps) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {verifiedFreelancers.map(({ profile, user, stats }) => {
             if (!user) return null;
-            const firstWork = profile.karya[0];
             return (
               <div
                 key={user.id}
                 onClick={() => navigate(`/freelancer/${user.id}`)}
                 className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-[#14213D] dark:hover:border-[#FFC83D] transition-colors cursor-pointer flex flex-col"
               >
-                <div className="h-36 bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <SafeImage
-                    src={firstWork?.gambar}
-                    alt={firstWork?.judul || user.nama}
-                    fallbackTitle={firstWork?.judul || profile.keahlian.join(', ')}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="p-4 flex-1 flex flex-col justify-between">
+                <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2.5">
                       <div className="w-9 h-9 rounded-full bg-[#14213D] text-[#FFC83D] font-bold text-xs flex items-center justify-center shrink-0">

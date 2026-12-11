@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { DatabaseSchema } from '../types';
 import { formatRupiah, formatTanggalSingkat, getFreelancerStats, getInitials } from '../db/businessLogic';
-import { SafeImage, VerificationStatusLabel } from '../components/StatusBadge';
+import { VerificationStatusLabel } from '../components/StatusBadge';
 
 interface FreelancerPublicPageProps {
   db: DatabaseSchema;
@@ -139,7 +139,7 @@ export function FreelancerPublicPage({ db, userId, navigate }: FreelancerPublicP
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 font-semibold text-[#14213D] dark:text-[#FFC83D] hover:underline"
                 >
-                  <span>Portofolio / Media Sosial</span>
+                  <span>Media Sosial Mahasiswa</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
@@ -168,54 +168,6 @@ export function FreelancerPublicPage({ db, userId, navigate }: FreelancerPublicP
             </p>
           </div>
         </div>
-      </div>
-
-      {/* Portofolio Karya */}
-      <div>
-        <h2 className="text-xl font-bold text-[#14213D] dark:text-white mb-4">
-          Contoh Karya ({profile.karya.length})
-        </h2>
-        {profile.karya.length === 0 ? (
-          <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-sm text-slate-500">
-            Mahasiswa ini belum menambahkan contoh karya.
-          </div>
-        ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {profile.karya.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
-              >
-                {item.gambar && (
-                  <SafeImage
-                    src={item.gambar}
-                    alt={item.judul}
-                    className="w-full h-44 object-cover"
-                  />
-                )}
-                <div className="p-4">
-                  <h3 className="font-bold text-base text-[#14213D] dark:text-white">
-                    {item.judul}
-                  </h3>
-                  <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {item.deskripsi}
-                  </p>
-                  {item.tautan && (
-                    <a
-                      href={item.tautan}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#14213D] dark:text-[#FFC83D] hover:underline"
-                    >
-                      <span>Lihat tautan karya</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Ulasan Klien */}

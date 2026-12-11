@@ -424,7 +424,7 @@ export function JobDetailPage({ db, jobId, navigate }: JobDetailPageProps) {
                     {alreadyInterested
                       ? 'Klien telah menerima notifikasi profil Anda dan dapat mengirimkan tawaran resmi kapan saja.'
                       : isVerified
-                      ? 'Klik "Saya tertarik" agar profil dan portofolio Anda langsung muncul di halaman pemilik UMKM.'
+                      ? 'Klik "Saya tertarik" agar profil Anda langsung muncul di halaman pemilik UMKM.'
                       : 'Lengkapi unggah foto KTM dan tunggu verifikasi admin agar bisa melamar pekerjaan.'}
                   </p>
                 </div>
