@@ -1,5 +1,13 @@
 import React from 'react';
-import { ArrowLeft, ExternalLink, MapPin, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  Clock,
+  ExternalLink,
+  GraduationCap,
+  MapPin,
+  Star,
+  Wrench,
+} from 'lucide-react';
 import { DatabaseSchema } from '../types';
 import { formatRupiah, formatTanggalSingkat, getFreelancerStats, getInitials } from '../db/businessLogic';
 import { SafeImage, VerificationStatusLabel } from '../components/StatusBadge';
@@ -45,8 +53,8 @@ export function FreelancerPublicPage({ db, userId, navigate }: FreelancerPublicP
         <span>Kembali ke daftar freelancer</span>
       </button>
 
-      {/* Header Profil Publik (TANPA fotoKtm) */}
-      <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
+      {/* Header Profil Publik (TANPA fotoKtm & NIM) */}
+      <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="w-16 h-16 rounded-full bg-[#14213D] text-[#FFC83D] font-extrabold text-xl flex items-center justify-center shrink-0">
@@ -59,7 +67,19 @@ export function FreelancerPublicPage({ db, userId, navigate }: FreelancerPublicP
                 </h1>
                 <VerificationStatusLabel status={profile.statusVerifikasi} />
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
+
+              {profile.kampus && (
+                <p className="mt-1.5 text-sm font-semibold text-[#14213D] dark:text-[#FFC83D] inline-flex items-center gap-1.5">
+                  <GraduationCap className="w-4 h-4 shrink-0" />
+                  <span>
+                    {profile.kampus}
+                    {profile.jurusan ? ` · ${profile.jurusan}` : ''}
+                    {profile.semester ? ` (Semester ${profile.semester})` : ''}
+                  </span>
+                </p>
+              )}
+
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-4 h-4" />
                   {profile.lokasi}
@@ -88,7 +108,46 @@ export function FreelancerPublicPage({ db, userId, navigate }: FreelancerPublicP
           </div>
         </div>
 
-        <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700 grid grid-cols-3 gap-4 text-center">
+        {/* Bio, Alat & Estimasi Pengerjaan */}
+        {(profile.tentangSaya || profile.alatDikuasai || profile.waktuPengerjaan || profile.tautanSosmed) && (
+          <div className="pt-5 border-t border-slate-200 dark:border-slate-700 space-y-3">
+            {profile.tentangSaya && (
+              <div>
+                <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Tentang Mahasiswa</p>
+                <p className="mt-1 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  {profile.tentangSaya}
+                </p>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-600 dark:text-slate-300">
+              {profile.waktuPengerjaan && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#D99B00] dark:text-[#FFC83D]" />
+                  Estimasi selesai: <strong>{profile.waktuPengerjaan}</strong>
+                </span>
+              )}
+              {profile.alatDikuasai && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Wrench className="w-3.5 h-3.5 text-[#D99B00] dark:text-[#FFC83D]" />
+                  Alat: <strong>{profile.alatDikuasai}</strong>
+                </span>
+              )}
+              {profile.tautanSosmed && (
+                <a
+                  href={profile.tautanSosmed}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-[#14213D] dark:text-[#FFC83D] hover:underline"
+                >
+                  <span>Portofolio / Media Sosial</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="pt-5 border-t border-slate-200 dark:border-slate-700 grid grid-cols-3 gap-4 text-center">
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400">Rating Rata-rata</p>
             <p className="mt-1 font-mono-num text-xl font-bold text-[#14213D] dark:text-white inline-flex items-center justify-center gap-1">

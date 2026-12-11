@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
 import {
   Bell,
-  ChevronDown,
   LogOut,
   Menu,
   Moon,
   RotateCcw,
   Sun,
-  UserCheck,
   X,
 } from 'lucide-react';
 import { DatabaseSchema } from '../types';
 import {
   formatTanggal,
-  loginExistingUser,
   logoutCurrentUser,
   markAllNotificationsRead,
   markNotificationRead,
@@ -41,7 +38,6 @@ export function Layout({
   const { showToast } = useToast();
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const currentUser = db.currentUserId
@@ -65,21 +61,6 @@ export function Layout({
     logoutCurrentUser();
     showToast('Anda telah keluar dari akun.', 'info');
     handleNav('/login');
-  };
-
-  const handleQuickSwitch = (userId: string) => {
-    const res = loginExistingUser(userId);
-    if (res.ok && res.data) {
-      showToast(`Beralih ke akun ${res.data.nama} (${res.data.peran})`, 'success');
-      setRoleSwitcherOpen(false);
-      if (res.data.peran === 'admin') {
-        navigate('/admin');
-      } else if (res.data.peran === 'freelancer') {
-        navigate('/orders');
-      } else {
-        navigate('/orders');
-      }
-    }
   };
 
   const handleResetDemo = () => {
@@ -123,16 +104,6 @@ export function Layout({
       { label: 'Freelancer', path: '/freelancers' },
     ];
   })();
-
-  const demoAccounts = [
-    { id: 'u-kl-1', label: 'Ibu Uswatun (Batik Bocek)', sub: 'Klien UMKM (Karangploso, Malang)' },
-    { id: 'u-kl-2', label: 'Pak Hariyono (Petik Madu)', sub: 'Klien UMKM (Lawang, Malang)' },
-    { id: 'u-fl-1', label: 'Raka Pratama', sub: 'Freelancer Terverifikasi' },
-    { id: 'u-fl-2', label: 'Nadia Putri', sub: 'Freelancer Terverifikasi' },
-    { id: 'u-fl-5', label: 'Bagas Wijaya', sub: 'Freelancer (Punya Saldo)' },
-    { id: 'u-fl-7', label: 'Farhan Maulana', sub: 'Freelancer (Menunggu KTM)' },
-    { id: 'u-admin-1', label: 'Admin GigKampus', sub: 'Admin Platform' },
-  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#14213D] dark:bg-[#0B1120] dark:text-slate-100 transition-colors duration-200">
@@ -355,75 +326,6 @@ export function Layout({
           </div>
         </div>
       </footer>
-
-      {/* Corner Demo Role Switcher ("Pengalih peran demo") */}
-      <div className="fixed bottom-4 right-4 z-40">
-        {roleSwitcherOpen && (
-          <div className="mb-2 w-72 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl overflow-hidden">
-            <div className="px-4 py-3 bg-[#14213D] text-white flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold">Pengalih Peran Demo</p>
-                <p className="text-[11px] text-slate-300">Uji sisi Klien, Mahasiswa & Admin</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRoleSwitcherOpen(false)}
-                className="text-slate-300 hover:text-white cursor-pointer"
-                aria-label="Tutup pengalih peran"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-2 max-h-72 overflow-y-auto space-y-1">
-              {demoAccounts.map((acc) => {
-                const isActive = currentUser?.id === acc.id;
-                return (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    onClick={() => handleQuickSwitch(acc.id)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                      isActive
-                        ? 'bg-[#FFC83D]/25 text-[#14213D] dark:text-[#FFC83D] font-semibold'
-                        : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
-                    }`}
-                  >
-                    <div>
-                      <p className="font-semibold">{acc.label}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">{acc.sub}</p>
-                    </div>
-                    {isActive && <span className="text-[11px] font-bold">Aktif</span>}
-                  </button>
-                );
-              })}
-              {currentUser && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRoleSwitcherOpen(false);
-                    handleLogout();
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-lg text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-semibold cursor-pointer"
-                >
-                  Keluar dari sesi saat ini
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setRoleSwitcherOpen((prev) => !prev)}
-          className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#14213D] hover:bg-[#1d2e54] text-white text-xs font-semibold shadow-lg border border-slate-700 cursor-pointer transition-colors whitespace-nowrap"
-        >
-          <UserCheck className="w-4 h-4 text-[#FFC83D]" />
-          <span className="max-w-36 truncate">
-            {currentUser ? `Demo: ${currentUser.nama.split(' ')[0]} (${currentUser.peran})` : 'Pengalih peran demo'}
-          </span>
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${roleSwitcherOpen ? 'rotate-180' : ''}`} />
-        </button>
-      </div>
 
       {/* Confirmation Modal for Reset Demo Data */}
       {confirmResetOpen && (

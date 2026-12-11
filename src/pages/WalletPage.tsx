@@ -93,7 +93,7 @@ export function WalletPage({ db, navigate }: WalletPageProps) {
     let formattedTujuan = '';
     if (payoutType === 'bank') {
       const bank = INDONESIAN_BANKS.find((b) => b.id === selectedBankId) || INDONESIAN_BANKS[0];
-      formattedTujuan = `${bank.nama} (${bank.kode}) — ${cleanNum} a.n. ${owner}`;
+      formattedTujuan = `${bank.nama} — ${cleanNum} a.n. ${owner}`;
     } else {
       const wallet =
         withdrawableEwallets.find((w) => w.id === selectedEwalletId) || withdrawableEwallets[0];
@@ -193,7 +193,7 @@ export function WalletPage({ db, navigate }: WalletPageProps) {
                 >
                   {INDONESIAN_BANKS.map((bank) => (
                     <option key={bank.id} value={bank.id}>
-                      {bank.nama} (Kode {bank.kode}) — {bank.kategori}
+                      {bank.nama} — {bank.kategori}
                     </option>
                   ))}
                 </select>

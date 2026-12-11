@@ -17,6 +17,7 @@ import { DatabaseSchema, JOB_CATEGORIES, Job, JobBrief, JobCategory } from '../t
 import {
   approveJobBrief,
   formatRupiah,
+  generateStructuredBriefFromInput,
   getFreelancerStats,
   getInitials,
   getRecommendationsForJob,
@@ -109,7 +110,7 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
             Halaman ini khusus untuk akun Klien (UMKM)
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            Anda sedang masuk sebagai {currentUser.peran}. Gunakan Pengalih Peran Demo di pojok kanan bawah untuk mencoba sebagai Klien UMKM.
+            Anda sedang masuk sebagai {currentUser.peran}. Gunakan menu Pekerjaan untuk mencari atau mengelola pesanan yang tersedia.
           </p>
           <button
             type="button"
@@ -173,13 +174,29 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
   const handleContinueToBrief = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    const generated = generateStructuredBriefFromInput(
+      kategori,
+      kebutuhanTeks,
+      budget,
+      tenggatHari
+    );
+    const nextHasilAkhir = hasilAkhir.trim() || generated.hasilAkhir;
+    const nextBahanKlien = bahanKlien.trim() || generated.bahanKlien;
+    const nextRevisi = hasilAkhir.trim() ? jumlahRevisi : generated.jumlahRevisi;
+
     const res = saveJobDraft(
       currentUser.id,
       {
         kategori,
         kebutuhanTeks,
         lokasi,
-        brief: buildBriefObj(),
+        brief: {
+          hasilAkhir: nextHasilAkhir,
+          jumlahRevisi: Number(nextRevisi),
+          tenggatHari: Number(tenggatHari),
+          budget: Number(budget),
+          bahanKlien: nextBahanKlien,
+        },
       },
       activeJobId
     );
@@ -188,14 +205,53 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
       return;
     }
     setActiveJobId(res.data.id);
-    if (!hasilAkhir) {
-      setHasilAkhir(`File siap pakai untuk kebutuhan ${kategori}`);
-    }
-    if (!bahanKlien) {
-      setBahanKlien('Foto produk / logo usaha dan daftar harga terbaru');
-    }
+    if (!hasilAkhir.trim()) setHasilAkhir(nextHasilAkhir);
+    if (!bahanKlien.trim()) setBahanKlien(nextBahanKlien);
+    if (!hasilAkhir.trim()) setJumlahRevisi(nextRevisi);
     setStep(2);
   };
+
+  const quickTemplates: Array<{
+    label: string;
+    kategori: JobCategory;
+    teks: string;
+    budget: number;
+    hari: number;
+    lokasi: string;
+  }> = [
+    {
+      label: 'Poster Menu Warung',
+      kategori: 'Desain poster',
+      teks: 'Saya butuh 2 poster menu promo paket hemat untuk warung bakso dan dibagikan ke grup WhatsApp pelanggan sekitar Singosari.',
+      budget: 120000,
+      hari: 3,
+      lokasi: 'Singosari, Kab. Malang',
+    },
+    {
+      label: 'Foto Kemasan Produk',
+      kategori: 'Foto produk',
+      teks: 'Kami butuh 5 foto produk kemasan botol dan dus oleh-oleh agar terlihat jernih serta rapi saat dipasang di Shopee dan WhatsApp.',
+      budget: 200000,
+      hari: 4,
+      lokasi: 'Lawang, Kab. Malang',
+    },
+    {
+      label: 'Admin Toko Shopee',
+      kategori: 'Admin toko online',
+      teks: 'Butuh bantuan merapikan 20 produk di Shopee dan Tokopedia, mengatur variasi ukuran, berat pengiriman, dan kategori promo toko.',
+      budget: 175000,
+      hari: 4,
+      lokasi: 'Karangploso, Kab. Malang',
+    },
+    {
+      label: 'Deskripsi Produk',
+      kategori: 'Deskripsi produk',
+      teks: 'Saya butuh penulisan deskripsi 15 produk olahan lokal agar pembeli paham ukuran, komposisi, dan cara penyimpanannya di toko online.',
+      budget: 110000,
+      hari: 3,
+      lokasi: 'Pakisaji, Kab. Malang',
+    },
+  ];
 
   const handleApproveBrief = (e: React.FormEvent) => {
     e.preventDefault();
@@ -420,12 +476,41 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
           </div>
 
           <div>
-            <label
-              htmlFor="job-desc"
-              className="block text-sm font-semibold text-[#14213D] dark:text-slate-200 mb-2"
-            >
-              Ceritakan kebutuhan usaha Anda dengan bahasa biasa
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label
+                htmlFor="job-desc"
+                className="block text-sm font-semibold text-[#14213D] dark:text-slate-200"
+              >
+                Ceritakan kebutuhan usaha Anda dengan bahasa biasa
+              </label>
+              {!activeJob?.briefDisetujui && (
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Klik contoh cepat jika ingin langsung mencoba:
+                </span>
+              )}
+            </div>
+            {!activeJob?.briefDisetujui && (
+              <div className="flex flex-wrap gap-2 mb-3">
+                {quickTemplates.map((tpl) => (
+                  <button
+                    key={tpl.label}
+                    type="button"
+                    onClick={() => {
+                      setKategori(tpl.kategori);
+                      setKebutuhanTeks(tpl.teks);
+                      setBudget(tpl.budget);
+                      setTenggatHari(tpl.hari);
+                      setLokasi(tpl.lokasi);
+                      setHasilAkhir('');
+                      setBahanKlien('');
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-[#F8F9FA] dark:bg-slate-800/70 hover:border-[#FFC83D] text-xs font-medium text-[#14213D] dark:text-slate-200 cursor-pointer transition-colors"
+                  >
+                    + {tpl.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <textarea
               id="job-desc"
               rows={4}
@@ -520,7 +605,7 @@ export function PostJobPage({ db, navigate, initialJobId }: PostJobPageProps) {
                 type="submit"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FFC83D] hover:bg-[#eab326] text-[#14213D] font-bold text-sm cursor-pointer transition-colors"
               >
-                <span>Lanjut ke brief</span>
+                <span>Buat Brief Terstruktur</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

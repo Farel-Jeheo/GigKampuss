@@ -9,27 +9,33 @@ import {
   CreditCard,
   ExternalLink,
   FileUp,
+  HandHeart,
   Lock,
+  MapPin,
   MessageSquare,
   Send,
   ShieldAlert,
   ShieldCheck,
   Star,
+  Users,
 } from 'lucide-react';
 import { DatabaseSchema, JobBrief } from '../types';
 import {
   addJobComment,
   approveJobResult,
   cloneJobToNewDraft,
+  expressInterestInJob,
   fileJobDispute,
   formatRupiah,
   formatTanggal,
+  getFreelancerStats,
   isJobLate,
   proposeBriefChange,
   requestJobRevision,
   respondBriefChange,
   respondDeadlineProposal,
   respondToOffer,
+  sendOfferToFreelancer,
   simulate24HoursOfferExpired,
   simulate3DaysAutoApprove,
   submitJobDeliverable,
@@ -67,6 +73,7 @@ export function JobDetailPage({ db, jobId, navigate }: JobDetailPageProps) {
   const [delMode, setDelMode] = useState<'file' | 'tautan'>('file');
   const [delName, setDelName] = useState('');
   const [delData, setDelData] = useState('');
+  const [paidReceiptRef, setPaidReceiptRef] = useState<string | null>(null);
   const [delNote, setDelNote] = useState('');
 
   // Revision form state
@@ -320,6 +327,16 @@ export function JobDetailPage({ db, jobId, navigate }: JobDetailPageProps) {
             <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
               Klien: <strong>{klien?.nama}</strong> · Mahasiswa:{' '}
               <strong>{freelancer ? freelancer.nama : 'Belum dipilih'}</strong>
+              {job.lokasi && (
+                <>
+                  {' '}
+                  ·{' '}
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 inline" />
+                    {job.lokasi}
+                  </span>
+                </>
+              )}
             </p>
           </div>
 
@@ -363,6 +380,146 @@ export function JobDetailPage({ db, jobId, navigate }: JobDetailPageProps) {
       </div>
 
       {/* PANEL AKSI SESUAI STATUS */}
+
+      {/* 0. PEKERJAAN TERBUKA (MENCARI MAHASISWA) */}
+      {job.status === 'Terbuka' && (
+        <div className="bg-amber-50 dark:bg-amber-950/30 rounded-2xl border border-amber-300 dark:border-amber-700 p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-[#14213D] dark:text-white flex items-center gap-2">
+                <Users className="w-5 h-5 text-amber-600 dark:text-[#FFC83D]" />
+                <span>Pekerjaan Terbuka — Mencari Mahasiswa yang Cocok</span>
+              </h2>
+              <p className="text-xs text-amber-900 dark:text-amber-200 mt-1">
+                Brief kesepakatan sudah terkunci. {job.peminatIds?.length || 0} mahasiswa sudah menyatakan minat pada pekerjaan ini.
+              </p>
+            </div>
+
+            {isClient && (
+              <button
+                type="button"
+                onClick={() => navigate(`/post-job?jobId=${job.id}`)}
+                className="px-4 py-2.5 rounded-xl bg-[#14213D] hover:bg-[#1d2e54] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+              >
+                Lihat Rekomendasi Mahasiswa
+              </button>
+            )}
+          </div>
+
+          {/* Aksi Mahasiswa untuk melamar pekerjaan terbuka */}
+          {currentUser?.peran === 'freelancer' && (() => {
+            const myProfile = db.freelancerProfiles.find((p) => p.userId === currentUser.id);
+            const alreadyInterested = (job.peminatIds || []).includes(currentUser.id);
+            const isVerified = myProfile?.statusVerifikasi === 'terverifikasi';
+
+            return (
+              <div className="p-4 rounded-xl bg-white dark:bg-[#1E293B] border border-amber-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-bold text-[#14213D] dark:text-white">
+                    {alreadyInterested
+                      ? 'Minat Anda sudah dikirim ke klien!'
+                      : 'Tertarik mengerjakan pekerjaan UMKM ini?'}
+                  </p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                    {alreadyInterested
+                      ? 'Klien telah menerima notifikasi profil Anda dan dapat mengirimkan tawaran resmi kapan saja.'
+                      : isVerified
+                      ? 'Klik "Saya tertarik" agar profil dan portofolio Anda langsung muncul di halaman pemilik UMKM.'
+                      : 'Lengkapi unggah foto KTM dan tunggu verifikasi admin agar bisa melamar pekerjaan.'}
+                  </p>
+                </div>
+
+                {!isVerified ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/freelancer-profile')}
+                    className="px-4 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 text-amber-900 dark:text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap"
+                  >
+                    Verifikasi KTM Sekarang
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={alreadyInterested}
+                    onClick={() => {
+                      const res = expressInterestInJob(job.id, currentUser.id);
+                      showToast(res.message || res.error || '', res.ok ? 'success' : 'error');
+                    }}
+                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                      alreadyInterested
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 cursor-default'
+                        : 'bg-[#FFC83D] hover:bg-[#eab326] text-[#14213D] cursor-pointer'
+                    }`}
+                  >
+                    <HandHeart className="w-4 h-4" />
+                    <span>{alreadyInterested ? 'Sudah tertarik' : 'Saya tertarik'}</span>
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Daftar Mahasiswa yang Berminat (khusus Klien/Admin) */}
+          {(isClient || currentUser?.peran === 'admin') && (
+            <div className="space-y-2.5">
+              <p className="text-xs font-bold text-[#14213D] dark:text-[#FFC83D]">
+                Mahasiswa yang menyatakan minat ({job.peminatIds?.length || 0})
+              </p>
+              {!job.peminatIds || job.peminatIds.length === 0 ? (
+                <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-[#1E293B] p-4 rounded-xl border border-amber-200 dark:border-slate-700">
+                  Belum ada mahasiswa yang menekan "Saya tertarik". Anda bisa langsung memilih dari daftar rekomendasi mahasiswa.
+                </p>
+              ) : (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {job.peminatIds.map((fid) => {
+                    const u = db.users.find((usr) => usr.id === fid);
+                    const fp = db.freelancerProfiles.find((p) => p.userId === fid);
+                    const stats = getFreelancerStats(fid, db);
+                    if (!u) return null;
+                    return (
+                      <div
+                        key={fid}
+                        className="p-4 rounded-xl bg-white dark:bg-[#1E293B] border border-amber-200 dark:border-slate-700 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[#14213D] dark:text-white truncate">
+                            {u.nama}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {fp?.kampus || fp?.lokasi || 'Malang'} ·{' '}
+                            {stats.ratingRataRata > 0 ? `★ ${stats.ratingRataRata}` : 'Baru'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/freelancer/${fid}`)}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold cursor-pointer"
+                          >
+                            Profil
+                          </button>
+                          {isClient && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const res = sendOfferToFreelancer(job.id, fid);
+                                showToast(res.message || res.error || '', res.ok ? 'success' : 'error');
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#FFC83D] hover:bg-[#eab326] text-[#14213D] text-xs font-bold cursor-pointer"
+                            >
+                              Kirim Tawaran
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 1. MENUNGGU KONFIRMASI TAWARAN */}
       {job.status === 'Menunggu konfirmasi' && (
@@ -530,7 +687,28 @@ export function JobDetailPage({ db, jobId, navigate }: JobDetailPageProps) {
           settings={db.settings}
           clientPhone={klien?.noHp}
           isClient={isClient}
+          onPaymentSuccess={(_payment, _paidJob, referenceCode) => {
+            setPaidReceiptRef(referenceCode);
+          }}
         />
+      )}
+
+      {paidReceiptRef && job.status !== 'Menunggu pembayaran' && (
+        <div className="bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border-2 border-emerald-500 p-5 flex items-start gap-3">
+          <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <div className="text-xs space-y-1">
+            <p className="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
+              Pembayaran Berhasil! Dana Ditahan Aman di Escrow
+            </p>
+            <p className="text-slate-700 dark:text-slate-300">
+              Nomor referensi / Virtual Account:{' '}
+              <strong className="font-mono-num text-[#14213D] dark:text-[#FFC83D]">
+                {paidReceiptRef}
+              </strong>
+              . Mahasiswa telah mendapat notifikasi untuk mulai mengerjakan pesanan Anda.
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Rincian Pembayaran bila sudah dibayar / diproses */}

@@ -119,7 +119,11 @@ export function HomePage({ db, navigate }: HomePageProps) {
                 onClick={handlePostingClick}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#FFC83D] hover:bg-[#eab326] text-[#14213D] font-bold text-base shadow-sm cursor-pointer transition-colors whitespace-nowrap"
               >
-                <span>Posting kebutuhan</span>
+                <span>
+                  {currentUser?.peran === 'freelancer'
+                    ? 'Jelajahi pekerjaan terbuka'
+                    : 'Posting kebutuhan'}
+                </span>
                 <ArrowRight className="w-5 h-5" />
               </button>
 
@@ -128,7 +132,13 @@ export function HomePage({ db, navigate }: HomePageProps) {
                 onClick={handleDaftarFreelancerClick}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border-2 border-[#14213D] dark:border-slate-500 text-[#14213D] dark:text-white hover:bg-[#14213D] hover:text-white dark:hover:bg-slate-800 font-bold text-base cursor-pointer transition-colors whitespace-nowrap"
               >
-                <span>Daftar jadi freelancer</span>
+                <span>
+                  {currentUser?.peran === 'freelancer'
+                    ? 'Kelola profil & KTM'
+                    : currentUser
+                    ? 'Lihat freelancer'
+                    : 'Daftar jadi freelancer'}
+                </span>
               </button>
             </div>
 

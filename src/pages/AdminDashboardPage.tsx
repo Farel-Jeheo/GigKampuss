@@ -60,7 +60,7 @@ export function AdminDashboardPage({ db, navigate }: AdminDashboardPageProps) {
             Akses Terbatas — Khusus Admin
           </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            Halaman ini hanya dapat dibuka oleh akun Admin. Gunakan Pengalih Peran Demo di pojok kanan bawah untuk masuk sebagai Admin.
+            Halaman ini hanya dapat dibuka oleh akun Admin. Silakan keluar dan masuk menggunakan akun Admin.
           </p>
           <button
             type="button"
@@ -151,6 +151,13 @@ export function AdminDashboardPage({ db, navigate }: AdminDashboardPageProps) {
                           <p className="text-xs text-slate-500 dark:text-slate-400">
                             {fl.noHp} · {prof.lokasi} · Keahlian: {prof.keahlian.join(', ')}
                           </p>
+                          {(prof.kampus || prof.nim) && (
+                            <p className="text-xs font-medium text-slate-700 dark:text-slate-200 mt-0.5">
+                              {prof.kampus || '-'}
+                              {prof.jurusan ? ` (${prof.jurusan})` : ''}
+                              {prof.nim ? ` · NIM: ${prof.nim}` : ''}
+                            </p>
+                          )}
                         </div>
                         <VerificationStatusLabel status={prof.statusVerifikasi} />
                       </div>

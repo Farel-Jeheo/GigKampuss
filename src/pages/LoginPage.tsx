@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
@@ -12,7 +11,6 @@ import {
   Moon,
   Phone,
   RefreshCw,
-  RotateCcw,
   ShieldCheck,
   Sun,
   User as UserIcon,
@@ -25,9 +23,7 @@ import {
   registerOrLoginByPhone,
   registerWithGoogleEmail,
 } from '../db/businessLogic';
-import { resetDemoData } from '../db/database';
 import { useToast } from '../components/ToastContext';
-import { SafeImage } from '../components/StatusBadge';
 
 interface LoginPageProps {
   db: DatabaseSchema;
@@ -79,7 +75,6 @@ export function LoginPage({
   const [nowTick, setNowTick] = useState(Date.now());
 
   const [errorMsg, setErrorMsg] = useState('');
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => setNowTick(Date.now()), 1000);
@@ -262,16 +257,6 @@ export function LoginPage({
     navigate(nextPath || '/');
   };
 
-  const handleResetDemo = () => {
-    resetDemoData();
-    setConfirmResetOpen(false);
-    setAuthMethod('google');
-    setDaftarStep('info');
-    setOtpStep('phone');
-    setErrorMsg('');
-    showToast('Data demo berhasil direset ke kondisi awal.', 'info');
-  };
-
   const secondsUntilExpire = Math.max(0, Math.ceil((otpExpiresAt - nowTick) / 1000));
   const secondsUntilResend = Math.max(0, Math.ceil((resendAvailableAt - nowTick) / 1000));
 
@@ -431,7 +416,7 @@ export function LoginPage({
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10">
         <div className="max-w-5xl w-full grid lg:grid-cols-12 gap-8 items-stretch">
           {/* Panel Kiri: Informasi Singkat Marketplace */}
-          <div className="lg:col-span-6 flex flex-col justify-between bg-[#14213D] text-white rounded-2xl p-6 sm:p-8">
+          <div className="lg:col-span-6 flex flex-col justify-center bg-[#14213D] text-white rounded-2xl p-6 sm:p-8">
             <div>
               <p className="text-xs font-bold text-[#FFC83D] mb-2">
                 Marketplace Mahasiswa Freelancer untuk UMKM
@@ -442,29 +427,6 @@ export function LoginPage({
               <p className="mt-3 text-sm text-slate-300 leading-relaxed">
                 Temukan mahasiswa kampus terverifikasi untuk membantu desain poster, foto produk, konten media sosial, dan admin toko online dengan pembayaran aman.
               </p>
-
-              <div className="mt-6 space-y-3 text-sm">
-                <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#FFC83D] shrink-0 mt-0.5" />
-                  <span>Masuk dan daftar mudah menggunakan akun Google dan kata sandi.</span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-[#FFC83D] shrink-0 mt-0.5" />
-                  <span>Mahasiswa terverifikasi KTM oleh admin sebelum menerima pesanan.</span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <Lock className="w-4 h-4 text-[#FFC83D] shrink-0 mt-0.5" />
-                  <span>Dana pembayaran ditahan aman sampai hasil kerja Anda setujui.</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 rounded-xl overflow-hidden border border-slate-700 h-44">
-              <SafeImage
-                src="/src/assets/images/hero_umkm_studio_1796214687053.jpg"
-                alt="Kolaborasi pemilik UMKM dan mahasiswa freelancer"
-                className="w-full h-full object-cover"
-              />
             </div>
           </div>
 
@@ -971,50 +933,6 @@ export function LoginPage({
           </div>
         </div>
       </main>
-
-      {/* Footer minimal dengan Reset data demo */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <span>GigKampus — Marketplace Mahasiswa Freelancer & UMKM</span>
-          <button
-            type="button"
-            onClick={() => setConfirmResetOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset data demo</span>
-          </button>
-        </div>
-      </footer>
-
-      {confirmResetOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-slate-200 dark:border-slate-700 max-w-md w-full p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-[#14213D] dark:text-white">
-              Reset seluruh data demo?
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
-              Semua perubahan akan dikembalikan ke data awal demo GigKampus.
-            </p>
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setConfirmResetOpen(false)}
-                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleResetDemo}
-                className="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold cursor-pointer"
-              >
-                Ya, reset sekarang
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

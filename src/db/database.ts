@@ -1,7 +1,7 @@
 import { CollectionKey, DatabaseSchema } from '../types';
 import { createSeedData } from './seed';
 
-const STORAGE_KEY = 'gigkampus_db_v2';
+const STORAGE_KEY = 'gigkampus_db_v5';
 
 let memoryCache: DatabaseSchema | null = null;
 const listeners = new Set<() => void>();
@@ -36,7 +36,67 @@ export function initDatabase(): DatabaseSchema {
           }
           return u;
         });
-        memoryCache = migrated ? { ...parsed, users: usersWithEmail } : parsed;
+        const existingUserIds = new Set(usersWithEmail.map((u) => u.id));
+        const missingSeedUsers = seedTemplate.users.filter((su) => !existingUserIds.has(su.id));
+        if (missingSeedUsers.length > 0) {
+          migrated = true;
+        }
+        const mergedUsers = [...usersWithEmail, ...missingSeedUsers];
+
+        const profilesWithCampus = (parsed.freelancerProfiles || []).map((fp) => {
+          if (!fp.kampus) {
+            const match = seedTemplate.freelancerProfiles.find((sfp) => sfp.userId === fp.userId);
+            if (match) {
+              migrated = true;
+              return {
+                ...fp,
+                kampus: match.kampus,
+                jurusan: match.jurusan,
+                semester: match.semester,
+                nim: match.nim,
+                tentangSaya: match.tentangSaya,
+                alatDikuasai: match.alatDikuasai,
+                waktuPengerjaan: match.waktuPengerjaan,
+                tautanSosmed: match.tautanSosmed,
+              };
+            }
+          }
+          return fp;
+        });
+        const existingProfileIds = new Set(profilesWithCampus.map((fp) => fp.userId));
+        const missingSeedProfiles = seedTemplate.freelancerProfiles.filter(
+          (sfp) => !existingProfileIds.has(sfp.userId)
+        );
+        if (missingSeedProfiles.length > 0) {
+          migrated = true;
+        }
+        const mergedProfiles = [...profilesWithCampus, ...missingSeedProfiles];
+
+        const existingJobIds = new Set((parsed.jobs || []).map((j) => j.id));
+        const missingSeedJobs = seedTemplate.jobs.filter((sj) => !existingJobIds.has(sj.id));
+        if (missingSeedJobs.length > 0) {
+          migrated = true;
+        }
+        const mergedJobs = [...(parsed.jobs || []), ...missingSeedJobs];
+
+        const existingNotifIds = new Set((parsed.notifications || []).map((n) => n.id));
+        const missingSeedNotifs = seedTemplate.notifications.filter(
+          (sn) => !existingNotifIds.has(sn.id)
+        );
+        if (missingSeedNotifs.length > 0) {
+          migrated = true;
+        }
+        const mergedNotifications = [...(parsed.notifications || []), ...missingSeedNotifs];
+
+        memoryCache = migrated
+          ? {
+              ...parsed,
+              users: mergedUsers,
+              freelancerProfiles: mergedProfiles,
+              jobs: mergedJobs,
+              notifications: mergedNotifications,
+            }
+          : parsed;
         if (migrated) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryCache));
         }

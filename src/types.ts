@@ -65,6 +65,14 @@ export interface FreelancerProfile {
   keahlian: JobCategory[];
   lokasi: string;
   tarifMin: number;
+  kampus?: string;
+  jurusan?: string;
+  semester?: number;
+  nim?: string;
+  tentangSaya?: string;
+  alatDikuasai?: string;
+  waktuPengerjaan?: string;
+  tautanSosmed?: string;
   karya: PortfolioItem[];
   statusVerifikasi: VerificationStatus;
   alasanTolak?: string;

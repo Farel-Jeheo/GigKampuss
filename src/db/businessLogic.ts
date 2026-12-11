@@ -112,8 +112,14 @@ export function getRecommendationsForJob(job: Job, db: DatabaseSchema): Recommen
       const keahlianCocok = profile.keahlian.includes(job.kategori);
       const poinKeahlian = keahlianCocok ? 50 : 0;
       const poinRating = Math.round(stats.ratingRataRata * 8 * 10) / 10;
+      const flLok = profile.lokasi.trim().toLowerCase();
+      const flArea = flLok.split(',')[0].trim();
+      const targetArea = targetLokasi.split(',')[0].trim();
       const lokasiCocok =
-        Boolean(targetLokasi) && profile.lokasi.trim().toLowerCase() === targetLokasi;
+        Boolean(targetLokasi) &&
+        (flLok === targetLokasi ||
+          (Boolean(flArea) && targetLokasi.includes(flArea)) ||
+          (Boolean(targetArea) && flLok.includes(targetArea)));
       const poinLokasi = lokasiCocok ? 8 : 0;
       const tarifMasukBudget = profile.tarifMin <= job.brief.budget;
       const poinTarif = tarifMasukBudget ? 10 : -10;
@@ -525,14 +531,29 @@ export function updateFreelancerProfileData(
   userId: string,
   payload: {
     nama: string;
+    noHp?: string;
     lokasi: string;
     tarifMin: number;
+    kampus?: string;
+    jurusan?: string;
+    semester?: number;
+    nim?: string;
+    tentangSaya?: string;
+    alatDikuasai?: string;
+    waktuPengerjaan?: string;
+    tautanSosmed?: string;
     keahlian: JobCategory[];
     karya: PortfolioItem[];
   }
 ): ActionResult {
   if (!payload.nama.trim()) {
     return { ok: false, error: 'Nama tampilan tidak boleh kosong.' };
+  }
+  if (payload.kampus !== undefined && !payload.kampus.trim()) {
+    return { ok: false, error: 'Isi asal kampus atau universitas Anda.' };
+  }
+  if (payload.jurusan !== undefined && !payload.jurusan.trim()) {
+    return { ok: false, error: 'Isi jurusan atau program studi Anda.' };
   }
   if (payload.keahlian.length < 1) {
     return { ok: false, error: 'Pilih minimal 1 kategori keahlian.' };
@@ -554,7 +575,14 @@ export function updateFreelancerProfileData(
   saveDatabase({
     ...db,
     users: db.users.map((u) =>
-      u.id === userId ? { ...u, nama: payload.nama.trim(), lokasi: payload.lokasi.trim() } : u
+      u.id === userId
+        ? {
+            ...u,
+            nama: payload.nama.trim(),
+            lokasi: payload.lokasi.trim(),
+            noHp: payload.noHp && payload.noHp.trim() ? payload.noHp.trim() : u.noHp,
+          }
+        : u
     ),
     freelancerProfiles: db.freelancerProfiles.map((p) =>
       p.userId === userId
@@ -563,13 +591,21 @@ export function updateFreelancerProfileData(
             keahlian: payload.keahlian,
             lokasi: payload.lokasi.trim(),
             tarifMin: payload.tarifMin,
+            kampus: payload.kampus?.trim() || p.kampus,
+            jurusan: payload.jurusan?.trim() || p.jurusan,
+            semester: payload.semester || p.semester,
+            nim: payload.nim?.trim() || p.nim,
+            tentangSaya: payload.tentangSaya?.trim() ?? p.tentangSaya,
+            alatDikuasai: payload.alatDikuasai?.trim() ?? p.alatDikuasai,
+            waktuPengerjaan: payload.waktuPengerjaan?.trim() ?? p.waktuPengerjaan,
+            tautanSosmed: payload.tautanSosmed?.trim() ?? p.tautanSosmed,
             karya: payload.karya,
           }
         : p
     ),
   });
 
-  return { ok: true, message: 'Profil dan portofolio berhasil diperbarui.' };
+  return { ok: true, message: 'Profil mahasiswa dan portofolio berhasil diperbarui.' };
 }
 
 export function toggleFreelancerAvailability(userId: string): ActionResult<boolean> {
@@ -595,6 +631,49 @@ export function toggleFreelancerAvailability(userId: string): ActionResult<boole
 }
 
 // --- CLIENT POSTING & BRIEF ---
+
+export function generateStructuredBriefFromInput(
+  kategori: JobCategory,
+  kebutuhanTeks: string,
+  budget: number,
+  tenggatHari: number
+): { hasilAkhir: string; bahanKlien: string; jumlahRevisi: number } {
+  const lower = kebutuhanTeks.toLowerCase();
+  const countMatch = lower.match(/\b(\d{1,2})\s*(desain|poster|foto|konten|produk|motif|varian|gambar|slide|video)\b/);
+  const qtyText = countMatch ? `${countMatch[1]} ${countMatch[2]}` : '';
+  const hasWa = lower.includes('whatsapp') || lower.includes('wa');
+  const hasIg = lower.includes('instagram') || lower.includes('ig');
+  const hasShopee = lower.includes('shopee') || lower.includes('tokopedia');
+
+  let hasilAkhir = '';
+  let bahanKlien = '';
+
+  switch (kategori) {
+    case 'Desain poster':
+      hasilAkhir = `${qtyText ? qtyText : '2 file desain poster'} ukuran siap cetak (PDF/JPG)${hasWa || hasIg ? ' + versi ukuran status WhatsApp/Instagram' : ' dan versi digital siap sebar'}`;
+      bahanKlien = 'Logo usaha, foto produk/kegiatan dari HP, daftar harga terbaru, dan alamat atau kontak usaha';
+      break;
+    case 'Foto produk':
+      hasilAkhir = `${qtyText ? qtyText : '5 foto produk'} resolusi tinggi pencahayaan bersih dari berbagai sudut siap unggah${hasShopee ? ' untuk Shopee/Tokopedia' : ' ke katalog & toko online'}`;
+      bahanKlien = 'Sampel produk fisik atau kemasan utama dikirim/diantar ke mahasiswa beserta catatan keunggulan produk';
+      break;
+    case 'Konten media sosial':
+      hasilAkhir = `${qtyText ? qtyText : '6 desain konten media sosial'} siap posting lengkap dengan teks caption jualan${hasWa ? ' dan materi promosi WhatsApp' : ''}`;
+      bahanKlien = 'Foto produk atau suasana tempat usaha, jadwal promo, dan info jam buka/kontak pemesanan';
+      break;
+    case 'Admin toko online':
+      hasilAkhir = `${qtyText ? qtyText : 'Penataan etalase produk'} rapi di ${hasShopee ? 'Shopee/Tokopedia' : 'toko online'} lengkap dengan variasi ukuran/rasa, berat paket pengiriman, dan kategori promo`;
+      bahanKlien = 'Daftar nama produk, harga jual, berat kemasan, foto produk, dan akses sementara akun penjual';
+      break;
+    case 'Deskripsi produk':
+      hasilAkhir = `${qtyText ? qtyText : '10 teks deskripsi produk'} siap salin (Google Docs/PDF) dengan detail keunggulan, ukuran, bahan, dan cara pakai/simpan`;
+      bahanKlien = 'Daftar nama produk, foto produk, spesifikasi ukuran/berat, dan kisaran harga per item';
+      break;
+  }
+
+  const jumlahRevisi = budget >= 200000 || tenggatHari >= 5 ? 3 : 2;
+  return { hasilAkhir, bahanKlien, jumlahRevisi };
+}
 
 export function saveJobDraft(
   klienId: string,
@@ -1127,7 +1206,7 @@ export function expressInterestInJob(jobId: string, freelancerId: string): Actio
 
 // --- ESCROW PAYMENT (SIMULATION) ---
 
-export function payJobEscrow(jobId: string, metode: string): ActionResult {
+export function payJobEscrow(jobId: string, metode: string): ActionResult<Payment> {
   const db = getDatabase();
   const job = db.jobs.find((j) => j.id === jobId);
   if (!job || job.status !== 'Menunggu pembayaran') {
@@ -1140,14 +1219,9 @@ export function payJobEscrow(jobId: string, metode: string): ActionResult {
   const total = harga + biayaLayanan;
 
   const existingPay = db.payments.find((p) => p.jobId === jobId);
-  let nextPayments: Payment[];
-  if (existingPay) {
-    nextPayments = db.payments.map((p) =>
-      p.jobId === jobId ? { ...p, harga, biayaLayanan, total, metode, status: 'ditahan' } : p
-    );
-  } else {
-    nextPayments = [
-      {
+  const savedPayment: Payment = existingPay
+    ? { ...existingPay, harga, biayaLayanan, total, metode, status: 'ditahan', dibuatPada: now }
+    : {
         id: uid('pay'),
         jobId,
         harga,
@@ -1156,10 +1230,11 @@ export function payJobEscrow(jobId: string, metode: string): ActionResult {
         metode,
         status: 'ditahan',
         dibuatPada: now,
-      },
-      ...db.payments,
-    ];
-  }
+      };
+
+  const nextPayments: Payment[] = existingPay
+    ? db.payments.map((p) => (p.jobId === jobId ? savedPayment : p))
+    : [savedPayment, ...db.payments];
 
   let nextNotifications = [...db.notifications];
   if (job.freelancerId) {
@@ -1190,7 +1265,8 @@ export function payJobEscrow(jobId: string, metode: string): ActionResult {
 
   return {
     ok: true,
-    message: 'Simulasi pembayaran berhasil! Dana ditahan aman sampai hasil Anda disetujui.',
+    data: savedPayment,
+    message: 'Pembayaran berhasil! Dana ditahan aman di Escrow sampai hasil Anda disetujui.',
   };
 }
 
@@ -1962,3 +2038,89 @@ export function adminUpdatePlatformSettings(
 
   return { ok: true, message: 'Pengaturan platform disimpan dan langsung berlaku.' };
 }
+
+export function createQuickSampleInvoice(klienId: string): ActionResult<Job> {
+  const db = getDatabase();
+  const klien = db.users.find((u) => u.id === klienId && u.peran === 'klien');
+  if (!klien) {
+    return { ok: false, error: 'Akun klien UMKM tidak ditemukan.' };
+  }
+
+  const verifiedFl =
+    db.freelancerProfiles.find((p) => p.statusVerifikasi === 'terverifikasi' && p.tersedia) ||
+    db.freelancerProfiles[0];
+  const flUser = verifiedFl
+    ? db.users.find((u) => u.id === verifiedFl.userId)
+    : undefined;
+
+  const usahaLabel = klien.namaUsaha || klien.nama;
+  const now = Date.now();
+  const sampleJob: Job = {
+    id: uid('job'),
+    klienId: klien.id,
+    freelancerId: flUser?.id,
+    kategori: 'Desain poster',
+    lokasi: klien.lokasi || 'Malang',
+    kebutuhanTeks: `Pembuatan poster promo paket unggulan untuk usaha ${usahaLabel} agar siap dicetak dan dibagikan di WhatsApp maupun Instagram.`,
+    brief: {
+      hasilAkhir: `1 desain poster promosi ${usahaLabel} ukuran A3 siap cetak & versi status WhatsApp`,
+      jumlahRevisi: 2,
+      tenggatHari: 3,
+      budget: 135000,
+      bahanKlien: `Daftar menu/produk serta foto usaha dari ${usahaLabel}`,
+    },
+    briefDisetujui: true,
+    status: 'Menunggu pembayaran',
+    revisiTerpakai: 0,
+    dibuat: now,
+    hasilKerja: [],
+    dibayar: false,
+  };
+
+  saveDatabase({
+    ...db,
+    jobs: [sampleJob, ...db.jobs],
+  });
+
+  return {
+    ok: true,
+    data: sampleJob,
+    message: 'Tagihan siap bayar berhasil dibuat! Silakan lanjutkan pembayaran lewat bank atau QRIS.',
+  };
+}
+
+export function fastForwardOfferToPayment(jobId: string, klienId: string): ActionResult {
+  const db = getDatabase();
+  const job = db.jobs.find((j) => j.id === jobId && j.klienId === klienId);
+  if (!job || job.status !== 'Menunggu konfirmasi' || !job.freelancerId) {
+    return { ok: false, error: 'Pesanan tidak dalam status Menunggu konfirmasi.' };
+  }
+
+  const flUser = db.users.find((u) => u.id === job.freelancerId);
+  const nextNotifications = pushNotification(
+    db.notifications,
+    job.klienId,
+    `${flUser?.nama || 'Mahasiswa'} menyetujui tawaran "${job.kategori}". Silakan lanjutkan pembayaran.`,
+    job.id
+  );
+
+  saveDatabase({
+    ...db,
+    jobs: db.jobs.map((j) =>
+      j.id === jobId
+        ? {
+            ...j,
+            status: 'Menunggu pembayaran',
+            tawaranKadaluwarsaPada: undefined,
+          }
+        : j
+    ),
+    notifications: nextNotifications,
+  });
+
+  return {
+    ok: true,
+    message: 'Mahasiswa menyetujui tawaran! Pesanan siap dibayar sekarang.',
+  };
+}
+

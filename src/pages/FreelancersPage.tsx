@@ -29,8 +29,10 @@ export function FreelancersPage({ db, navigate }: FreelancersPageProps) {
         const q = searchQuery.toLowerCase();
         const matchName = item.user.nama.toLowerCase().includes(q);
         const matchLoc = item.profile.lokasi.toLowerCase().includes(q);
+        const matchKampus = (item.profile.kampus || '').toLowerCase().includes(q);
+        const matchJurusan = (item.profile.jurusan || '').toLowerCase().includes(q);
         const matchSkill = item.profile.keahlian.some((k) => k.toLowerCase().includes(q));
-        return matchName || matchLoc || matchSkill;
+        return matchName || matchLoc || matchKampus || matchJurusan || matchSkill;
       }
       return true;
     });
@@ -146,7 +148,14 @@ export function FreelancersPage({ db, navigate }: FreelancersPageProps) {
                       <VerificationStatusLabel status={profile.statusVerifikasi} />
                     </div>
 
-                    <p className="mt-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    {profile.kampus && (
+                      <p className="mt-2.5 text-xs font-semibold text-[#14213D] dark:text-[#FFC83D]">
+                        {profile.kampus}
+                        {profile.jurusan ? ` · ${profile.jurusan}` : ''}
+                      </p>
+                    )}
+
+                    <p className="mt-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
                       Keahlian: {profile.keahlian.join(', ')}
                     </p>
                   </div>
